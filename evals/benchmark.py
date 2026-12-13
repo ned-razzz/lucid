@@ -1,4 +1,4 @@
-"""Generate three answers per question for manual comparison."""
+"""Generate three answers per question for each model for manual comparison."""
 
 import argparse
 import json
@@ -11,13 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / "skills" / "lucid"
-MODEL = "gpt-6-luna"
-REASONING_EFFORT = "medium"
-QUESTION_LEVELS = {
-    "01-aws-login-session.md": "core",
-    "02-ros2-qos.md": "flow",
-    "03-ai-data-split.md": "steps",
-}
+MODELS = ("gpt-6.2-sol", "gpt-6.3-astra")
+REASONING_EFFORT = "low"
 SHORT_PROMPT = "한국어로 쉽고 자세하고 간결하게 설명해. 독자를 기본적인 개발 지식은 있지만 특정 기술이나 프로젝트의 내부 맥락까지 모두 알고 있지는 않은 주니어 개발자로 상정하고 답변해."
 SYSTEM_INSTRUCTIONS = (
     "You are a helpful technical assistant. Complete the user's task using only "
@@ -25,19 +20,13 @@ SYSTEM_INSTRUCTIONS = (
 )
 
 
-def instructions(documentation=False, level=None):
+def instructions():
     text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.DOTALL).strip()
-    if documentation:
-        text += "\n\n" + (SKILL / "references" / "documentation.md").read_text(
-            encoding="utf-8"
-        )
-    if level:
-        text += f"\n\nApply Lucid's `{level}` explanation level to this answer."
     return {"without_skill": "", "with_skill": text, "short_prompt": SHORT_PROMPT}
 
 
-def run_cli(cli, prompt, name):
+def run_cli(cli, prompt, name, model):
     with tempfile.TemporaryDirectory(prefix="lucid-compare-") as directory:
         system = Path(directory) / "instructions.md"
         system.write_text(SYSTEM_INSTRUCTIONS, encoding="utf-8", newline="\n")
@@ -52,7 +41,7 @@ def run_cli(cli, prompt, name):
             "read-only",
             "--json",
             "--model",
-            MODEL,
+            model,
             "-c",
             f'model_reasoning_effort="{REASONING_EFFORT}"',
             "-c",
@@ -101,24 +90,22 @@ def parse_answer(stdout, name):
     return answers[-1]
 
 
-def generate(question, output, cli, documentation=False, level=None):
-    if not question.strip():
-        raise ValueError("질문 파일에 질문을 입력해 주세요.")
-    variants = instructions(documentation, level)
+def generate(question, output, cli, model, variants):
     headings = {
         "without_skill": "기본 응답",
-        "with_skill": f"Lucid ({level or 'flow'})",
+        "with_skill": "Lucid",
         "short_prompt": "한 문장 프롬프트",
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="\n") as report:
+        report.write(f"# {model} (reasoning: {REASONING_EFFORT})\n\n")
         for name, guidance in variants.items():
             prompt = f"Task:\n{question}"
             if guidance:
                 prompt = f"Response guidance:\n{guidance}\n\n{prompt}"
-            stdout = run_cli(cli, prompt, name)
+            stdout = run_cli(cli, prompt, name, model)
             answer = parse_answer(stdout, name)
-            report.write(f"# {headings[name]}\n\n{answer}\n\n")
+            report.write(f"## {headings[name]}\n\n{answer}\n\n")
             report.flush()
     print(f"Saved: {output}")
 
@@ -130,11 +117,6 @@ def main():
         nargs="?",
         type=Path,
         help="Question file (default: all Markdown questions in evals/questions, excluding README.md)",
-    )
-    parser.add_argument(
-        "--documentation",
-        action="store_true",
-        help="Include Lucid's documentation reference",
     )
     parser.add_argument(
         "--cli", default=shutil.which("codex.exe") or shutil.which("codex")
@@ -164,18 +146,13 @@ def main():
             parser.error(
                 "로그인된 Codex CLI가 필요합니다. --cli로 경로를 지정할 수 있습니다."
             )
+        variants = instructions()
         output = args.out.resolve()
         output.mkdir(parents=True, exist_ok=False)
-        for path, question in questions:
-            print(f"Question: {path}")
-            destination = output / path.name
-            generate(
-                question,
-                destination,
-                args.cli,
-                args.documentation,
-                level=QUESTION_LEVELS.get(path.name),
-            )
+        for model in MODELS:
+            for path, question in questions:
+                print(f"{model} | Question: {path}", flush=True)
+                generate(question, output / model / path.name, args.cli, model, variants)
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 
