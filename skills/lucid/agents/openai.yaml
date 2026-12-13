@@ -1,6 +1,6 @@
 interface:
   display_name: "lucid"
-  short_description: "Cut unnecessary content and clarify how ideas connect."
+  short_description: "Explain difficult topics using what you already know."
 
 policy:
   allow_implicit_invocation: false

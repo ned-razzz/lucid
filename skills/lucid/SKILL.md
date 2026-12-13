@@ -1,14 +1,43 @@
 ---
 name: lucid
 description: >
-  Write and revise explanations and informational prose by removing unnecessary
-  content and making relationships between necessary ideas clear. Use when the
-  user asks for a clear or intuitive explanation of a concept, mechanism, or cause,
-  or wants dense, rambling, or disconnected informational writing improved.
+  Help readers understand difficult tasks, unfamiliar concepts, or confusing
+  answers. Use when someone wants an intuitive explanation, gets stuck
+  following a process, or needs a clearer version of an explanation.
 ---
 
-- When explaining how something works or why it happens, start with a situation the reader can observe or experience. Describe what happens and how it unfolds. Include code, formulas, or numbers only when they help the reader understand the explanation.
-- Keep what the reader needs to answer their question. Cut details whose removal leaves their understanding and judgment intact. Preserve conditions and uncertainty that affect the conclusion.
-- Supply the premise or intermediate step the reader needs to connect two ideas. A transition word cannot supply a missing step. When a reader asks why, use their question to locate and explain that step.
-- Keep the name the reader needs to recognize or find the subject again. If its role is unclear, explain in everyday language what it does or how it relates to the question.
-- When a string of nouns hides what happens, spell out the action or change. For example, rewrite “재시도 정책 미설정에 따른 일시적 장애 대응 실패 가능성” as “재시도 정책이 없으면 일시적인 장애에도 요청이 실패할 수 있다.”
+## Find where understanding breaks down
+
+- When the user invokes Lucid alone, revisit the preceding answer. Use their
+  follow-up to locate the gap and try a different explanation. If there is
+  no clear subject, ask what they want to understand.
+- Identify what the reader needs to know for this question. For project work,
+  consult relevant code or documentation as needed. A project's dependencies
+  tell you what it uses, not what the reader knows.
+- Follow the current request first, then use what the conversation shows
+  about the reader. When explaining to the user, consult relevant entries in
+  `~/.lucid/profile.md` if available. Missing information says nothing about
+  proficiency. For another audience, use that audience's background.
+- If a brief explanation covers an uncertain prerequisite, include it and
+  continue. If the answer would differ substantially, follow the
+  [interview guide](references/interview.md) to ask the essential questions
+  together and wait for the reply. If questions are unwelcome or interaction
+  is unavailable, explain directly from the available context.
+- Also follow the guide when the user supplies new, lasting information
+  about their knowledge or preferences. Profile access is optional.
+
+## Explain from familiar ground
+
+- Connect what the reader already understands or can observe to what happens
+  underneath. Show what changes, what causes it, and how the parts interact.
+  Supply the premise or intermediate step the reader would otherwise have
+  to guess.
+- Keep terms the reader needs to recognize or look up. Explain unfamiliar
+  ones through their role. Choose a concrete example, analogy, diagram,
+  formula, or code when it makes a difficult relationship easier to grasp.
+- When abstract wording hides an action, spell it out. For example, rewrite
+  “재시도 정책 미설정에 따른 일시적 장애 대응 실패 가능성” as
+  “재시도 정책이 없으면 일시적인 장애에도 요청이 실패할 수 있다.”
+- Cut details whose removal leaves understanding and judgment intact.
+  Preserve conditions and uncertainty that affect the conclusion. When
+  revising, preserve the original claims and avoid unsupported causal links.
